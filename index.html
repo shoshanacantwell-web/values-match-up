@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Values match-up</title>
+<meta name="description" content="A free values card sort. 100 values, two at a time, until you find your top five. Nothing you choose is saved or sent anywhere.">
+<meta property="og:title" content="Values match-up">
+<meta property="og:description" content="100 values, two at a time, until you find your top five.">
+<meta name="theme-color" content="#0d3432">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d3432'/%3E%3Crect x='10' y='14' width='20' height='36' rx='4' fill='%23ff8f6b'/%3E%3Crect x='34' y='14' width='20' height='36' rx='4' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");}
+:root{color-scheme:dark;--bg:#0d3432;--bg2:#124542;--ink:#f5efe4;--soft:#b9d3cc;--line:#2c5c58;--acc:#ff7a59;--card-ink:#13302e;
+--c0:#ff8f6b;--c1:#ffd166;--c2:#9fd3ea;--c3:#a7dcb8;--c4:#f6b3c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background:var(--grain);z-index:0}
+main,header{position:relative;z-index:1}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,58px)}
+h2{font-size:clamp(30px,4.6vw,46px)}
+p{margin:0}
+.lede{color:var(--soft);max-width:62ch;margin-top:12px;font-size:17px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:0}
+.brand{font-family:"Libre Caslon Display",Georgia,serif;font-size:24px}
+.brand i{color:var(--acc)}
+.priv{color:var(--soft);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;background:var(--ink);color:var(--card-ink);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.ghost:hover{border-color:var(--soft)}
+button.go{background:var(--acc);color:#2a0f06}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+
+.credit{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+.credit p{max-width:80ch;margin-bottom:8px}.credit a{color:var(--ink)}
+/* arena */
+.intro{color:var(--soft);max-width:52ch;margin:0 auto 18px;font-size:16px}
+.board-lbl{color:var(--soft);font-size:14px;margin-top:36px}
+.board span.gone{opacity:.32;text-decoration:line-through}
+.board span.top{background:var(--h);color:var(--card-ink);border-color:var(--h)}
+.arena .add{max-width:560px;margin:24px auto 0}
+.arena{text-align:center}
+.prompt{max-width:22ch;margin:10px auto 0}
+.round{color:var(--soft);font-size:15px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;margin:clamp(24px,4vw,44px) auto 0;max-width:980px}
+.card{position:relative;overflow:hidden;border-radius:12px;background:var(--h);color:var(--card-ink);min-height:clamp(260px,42vh,400px);padding:clamp(22px,3vw,36px);text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-weight:400;box-shadow:0 24px 50px -24px #000a;transition:transform .18s ease}
+.card svg.art{position:absolute;top:0;right:0;width:min(62%,300px);height:62%;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:var(--grain)}
+.card .w{position:relative;z-index:1;font-family:"Libre Caslon Display",Georgia,serif;font-size:clamp(40px,6vw,68px);line-height:.98}
+.card .d{position:relative;z-index:1;font-size:17px;max-width:30ch;color:#1f4441}
+.card .k{position:absolute;left:clamp(22px,3vw,36px);top:clamp(20px,3vw,32px);font-size:13px;font-weight:600;opacity:.7}
+.card:hover{transform:translateY(-6px) rotate(-.6deg)}
+.duel .card:last-child:hover{transform:translateY(-6px) rotate(.6deg)}
+.card.pick{transform:scale(1.04)!important}
+.or{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-family:"Libre Caslon Display",Georgia,serif;font-style:italic;font-size:26px;color:var(--soft)}
+.prog{max-width:520px;margin:32px auto 0}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .3s}
+.prog .row{justify-content:space-between;margin-top:10px;color:var(--soft);font-size:14px}
+.tools{justify-content:center;margin-top:20px}
+.board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px auto 0;max-width:780px}
+.board span{font-size:14px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.board span.on{border-color:var(--h);color:var(--ink)}
+
+/* results */
+.reshead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:28px}
+.podium .card{min-height:280px;justify-content:flex-start;padding:22px}
+.podium .card .w{margin-top:auto;font-size:clamp(34px,3.6vw,46px)}
+.podium .card .d{font-size:15px}
+.podium .card .n{position:relative;font-family:"Libre Caslon Display",Georgia,serif;font-size:72px;line-height:.8;opacity:.9}
+.keep{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:48px;padding:clamp(20px,3vw,36px);border-radius:28px;background:var(--bg2)}
+.keep img{width:100%;border-radius:22px;box-shadow:0 24px 50px -20px #000c;display:block;background:var(--bg)}
+.keep h3{font-size:clamp(28px,3.4vw,40px)}
+.keep p{color:var(--soft);margin-top:10px;max-width:52ch}
+.keep .row{margin-top:20px}
+.sub{margin-top:52px;font-size:clamp(26px,3vw,34px)}
+@media(max-width:760px){.keep{grid-template-columns:minmax(0,1fr)}.keep img{max-width:300px;margin:0 auto}}
+.reflect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.reflect label{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
+.reflect textarea{width:100%;min-height:96px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:vertical}
+.ladder{margin-top:44px;display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:14px;align-items:center}
+.rung .n{font-family:"Libre Caslon Display",Georgia,serif;font-size:26px;color:var(--soft);text-align:right}
+.rung .b{border-radius:14px;padding:10px 16px;background:var(--h);color:var(--card-ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.rung .b strong{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;font-size:24px}
+.rung .b em{font-style:normal;font-size:14px;color:#244a47}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card-ink);padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px}
+dialog{border:0;border-radius:24px;background:var(--bg2);color:var(--ink);padding:28px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:30px;margin-bottom:8px}
+dialog .row{margin-top:20px;justify-content:flex-end}
+
+@media(max-width:760px){
+header.top{padding-top:14px;padding-bottom:0;gap:2px}
+.brand{font-size:20px}.priv{font-size:13px}
+.arena.band{padding-top:12px}
+.intro{font-size:15px;margin-bottom:8px}
+.prompt{font-size:26px;max-width:none}
+.duel{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.duel .card{min-height:clamp(150px,27svh,240px);padding:18px 20px;border-radius:12px}
+.duel .card .w{font-size:clamp(34px,10vw,46px)}
+.duel .card .d{font-size:15px}
+.duel .card svg.art{width:46%;height:70%}
+.or{width:36px;height:36px;font-size:18px}
+.prog{margin-top:16px}.prog .row{font-size:13px}
+.tools{margin-top:12px}
+.podium{gap:10px}
+.podium .card{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;padding:16px 18px}
+.podium .card .n{grid-row:span 2;font-size:54px}
+.podium .card .w{margin-top:0;font-size:32px}
+.podium .card .d{font-size:14px}
+.podium .card svg.art{width:40%;height:100%}
+.or{margin:0 auto;width:48px;height:48px;font-size:22px}
+.card{min-height:200px}.card .k{display:none}
+.podium,.reflect{grid-template-columns:minmax(0,1fr)}
+.pickhead{grid-template-columns:minmax(0,1fr)}
+.counter{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top wrap">
+  <div class="brand">Values match-up</div>
+  <div class="priv">Nothing you choose is saved or sent anywhere.</div>
+</header>
+
+<main>
+<section id="arena" class="band arena"><div class="wrap">
+  <p class="intro" id="introTxt">There are 100 values here. You see two at a time and tap whichever matters more to you. In about five minutes you have your top five.</p>
+  <p class="round" id="roundLbl">Match-up 1</p>
+  <h2 class="prompt" id="promptTxt">Which matters more to you?</h2>
+  <div class="duel">
+    <button class="card" id="left" type="button"><span class="artbox"></span><span class="w"></span><span class="d"></span></button>
+    <div class="or" aria-hidden="true">or</div>
+    <button class="card" id="right" type="button"><span class="artbox"></span><span class="w"></span><span class="d"></span></button>
+  </div>
+  <div class="prog">
+    <div class="bar"><i id="barFill" style="width:0%"></i></div>
+    <div class="row"><span id="progTxt">0 of about 0</span><span>Don't overthink it.</span></div>
+  </div>
+  <div class="row tools">
+    <button class="ghost" id="undoBtn" type="button">Undo</button>
+    <button class="ghost" id="neitherBtn" type="button">Neither</button>
+  </div>
+  <p class="board-lbl" id="boardLbl">Still in play</p>
+  <div class="board" id="board" aria-label="Values in play"></div>
+  <form class="add" id="addForm">
+    <input id="addInput" type="text" maxlength="28" placeholder="Missing one? Type it here to add it" aria-label="Add your own value">
+    <button class="ghost" type="submit">Add</button>
+  </form>
+</div></section>
+
+<section id="results" class="band" hidden><div class="wrap">
+  <div class="reshead">
+    <div>
+      <h2>Your top five values</h2>
+      <p class="lede">This is how you sorted them today. If you do it again in a year, the order might be different.</p>
+    </div>
+    <div class="row">
+      <button class="ghost" id="copyBtn" type="button">Copy results</button>
+            <button id="newBtn" type="button">New sort</button>
+    </div>
+  </div>
+  <div class="podium" id="podium"></div>
+  <div class="keep">
+    <img id="shot" alt="Your top five values as cards, sized for a phone screen">
+    <div>
+      <h3>Save it to your phone</h3>
+      <p>It fits a phone screen, so you can use it as a lock screen or keep it in Photos.</p>
+      <p id="holdTip">On a phone, press and hold the picture, then tap Save to Photos.</p>
+      <div class="row"><button class="go" id="saveBtn" type="button">Save image</button></div>
+    </div>
+  </div>
+  <h3 class="sub">Three questions</h3>
+  <div class="reflect" id="reflect"></div>
+  <p class="note">What you type stays on this screen. Copy results includes it.</p>
+  <h3 class="sub" id="restHead">Almost made it</h3>
+  <div class="ladder" id="ladder"></div>
+</div></section>
+</main>
+<footer class="band credit"><div class="wrap">
+  <p>Built from:</p>
+  <p>Miller, W. R., C'de Baca, J., Matthews, D. B., &amp; Wilbourne, P. L. (2001, revised 2011). <a href="https://casaa.unm.edu/assets/inst/personal-values-card-sort-2.pdf">Personal Values Card Sort</a>. University of New Mexico.</p>
+  <p>Schwartz, S. H., et al. (2012). <a href="https://doi.org/10.1037/a0029393">Refining the theory of basic individual values</a>. Journal of Personality and Social Psychology.</p>
+</div></footer>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">Start a new sort?</h3>
+  <p id="dlgText">This clears the match-ups, any values you added and anything typed in the reflections.</p>
+  <div class="row"><button class="ghost" id="dlgNo" type="button">Keep going</button><button class="go" id="dlgYes" type="button">Yes, start fresh</button></div>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const VALUES=[["Acceptance", "To be accepted as I am"], ["Accuracy", "To be accurate in what I think and believe"], ["Achievement", "To accomplish things that matter"], ["Adventure", "To have new and exciting experiences"], ["Affection", "To be loved and cared for by those close to me"], ["Artistry", "To make or appreciate art"], ["Attractiveness", "To look and feel attractive"], ["Authority", "To be in charge and responsible for others"], ["Autonomy", "To decide for myself and direct my own life"], ["Beauty", "To notice and appreciate beauty around me"], ["Belonging", "To feel part of something, to be included"], ["Caring", "To take care of others"], ["Challenge", "To take on hard tasks and problems"], ["Comfort", "To have a pleasant, comfortable life"], ["Commitment", "To make lasting, meaningful commitments"], ["Compassion", "To feel and act on concern for others"], ["Complexity", "To embrace the intricate parts of life"], ["Compromise", "To be willing to give and take to reach agreement"], ["Contribution", "To make a lasting contribution to the world"], ["Cooperation", "To work together with others toward shared goals"], ["Courage", "To be brave and stand up for what matters"], ["Courtesy", "To be polite and considerate of others"], ["Creativity", "To make new things or have original ideas"], ["Curiosity", "To seek out, explore and learn"], ["Dependability", "To be reliable and trustworthy"], ["Diligence", "To be thorough and conscientious in what I do"], ["Duty", "To carry out my duties and obligations"], ["Excitement", "To have a life full of thrills and stimulation"], ["Faith", "To seek and follow God's will"], ["Fame", "To be known and recognized"], ["Family", "To have a happy, loving family"], ["Fitness", "To be physically fit and strong"], ["Flexibility", "To adjust to new circumstances easily"], ["Forgiveness", "To be forgiving of others"], ["Freedom", "To be free from undue restrictions"], ["Friendship", "To have close, supportive friends"], ["Fun", "To play and have fun"], ["Generosity", "To give what I have to others"], ["Genuineness", "To act in a way that is true to who I am"], ["Gratitude", "To be thankful and appreciate what I have"], ["Growth", "To keep changing and growing"], ["Health", "To be physically well and healthy"], ["Honesty", "To be truthful and genuine"], ["Hope", "To keep a positive, hopeful outlook"], ["Humility", "To be modest and unassuming"], ["Humor", "To see the funny side of myself and the world"], ["Imagination", "To have dreams and see possibilities"], ["Independence", "To rely on myself and stand on my own"], ["Industry", "To work hard and well at my tasks"], ["Integrity", "To live my daily life in line with my values"], ["Intelligence", "To keep my mind sharp and active"], ["Intimacy", "To share my innermost experiences with others"], ["Justice", "To promote fair and equal treatment for all"], ["Knowledge", "To learn and contribute valuable knowledge"], ["Leadership", "To inspire and guide others"], ["Leisure", "To take time to relax and enjoy"], ["Love", "To give love to others"], ["Loyalty", "To be loyal and true in my relationships"], ["Mastery", "To be skilled and competent at what I do"], ["Mindfulness", "To live conscious and aware of the present moment"], ["Moderation", "To avoid excess and find a middle ground"], ["Monogamy", "To have one close, loving relationship"], ["Music", "To enjoy, make or share music"], ["Nature", "To live in harmony with the environment"], ["Nonconformity", "To question and challenge authority and norms"], ["Novelty", "To have a life full of change and variety"], ["Nurturance", "To encourage and support others"], ["Openness", "To be open to new experiences, ideas and options"], ["Order", "To have a life that is well ordered and organized"], ["Passion", "To have deep feelings about ideas, activities or people"], ["Patriotism", "To love, serve and protect my country"], ["Peace", "To work toward peace in the world"], ["Pleasure", "To feel good"], ["Popularity", "To be well liked by many people"], ["Power", "To have influence over others"], ["Practicality", "To focus on what is practical, prudent and sensible"], ["Protection", "To protect and keep safe those I love"], ["Purpose", "To have meaning and direction in my life"], ["Rationality", "To be guided by reason, logic and evidence"], ["Realism", "To see and act realistically and practically"], ["Responsibility", "To make and carry out responsible decisions"], ["Risk", "To take risks and chances"], ["Romance", "To have intense, exciting love in my life"], ["Safety", "To be safe and secure"], ["Self-acceptance", "To accept myself as I am"], ["Self-control", "To be disciplined in my own actions"], ["Self-esteem", "To feel good about myself"], ["Self-knowledge", "To have a deep, honest understanding of myself"], ["Serenity", "To feel calm and at peace inside"], ["Service", "To be helpful and of service to others"], ["Sexuality", "To have an active and satisfying sex life"], ["Simplicity", "To live life simply, with minimal needs"], ["Solitude", "To have time and space apart from others"], ["Spirituality", "To grow and mature spiritually"], ["Stability", "To have a life that stays fairly constant"], ["Support", "To provide for and take care of my family"], ["Tolerance", "To accept and respect those who differ from me"], ["Tradition", "To follow respected patterns of the past"], ["Virtue", "To live a morally pure and excellent life"], ["Wealth", "To have plenty of money"]];
+const PROMPTS=["Which matters more to you?","Which one would you rather live by?","Which one sounds more like you?","If you had to keep only one, which?"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const fresh=()=>({v:2,custom:[],order:shuffle(VALUES.map(v=>v[0])),ans:{},out:[],hist:[],stage:"arena",notes:{},ranked:[]});
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let S=fresh();
+const all=()=>VALUES.concat(S.custom);
+const desc=w=>(all().find(v=>v[0]===w)||[w,"A value of your own"])[1];
+const hue=w=>{const i=all().findIndex(v=>v[0]===w);return `var(--c${(i<0?0:i)%5})`};
+const TOP=5;
+/* paper-cut art: each value gets its own composition, seeded by its name */
+const SHAPES=["M50 4C82 24 86 72 50 96C14 72 18 24 50 4Z","M10 50C10 20 40 8 56 24C72 40 96 30 92 60C88 90 52 96 30 86C14 78 10 64 10 50Z","M4 54A46 46 0 0 1 96 54Z","M22 96L22 46A28 28 0 0 1 78 46L78 96Z","M62 4A46 46 0 1 0 62 96A36 36 0 1 1 62 4Z","M50 2L58 40L96 50L58 60L50 98L42 60L4 50L42 40Z","M50 4A46 46 0 1 1 49.9 4Z","M8 70C20 40 34 40 46 62C58 84 72 84 92 40L92 96L8 96Z","M50 96C50 70 30 60 20 40C34 44 44 52 50 64C52 40 60 22 80 8C70 34 62 52 56 70C64 60 74 56 88 58C74 66 60 76 54 96Z"];
+const INKS=["#0d3432","#ff7a59","#fffaf0","#ffd166","#9fd3ea","#a7dcb8","#f6b3c8","#2b6b63"];
+function seedOf(w){let h=2166136261;for(const c of w){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function art(w,base){
+  const r=rng(seedOf(w)),inks=INKS.filter(c=>c.toLowerCase()!==base.toLowerCase()),pick=a=>a[Math.floor(r()*a.length)];
+  const c1=pick(inks.slice(0,2).concat(inks.slice(3))),c2=pick(inks.filter(c=>c!==c1));
+  return[
+    {d:pick([SHAPES[2],SHAPES[6],SHAPES[4],SHAPES[1]]),x:.74+r()*.12,y:.12+r()*.12,s:.78+r()*.18,rot:Math.floor(r()*4)*90,fill:"#fffaf0",o:.5},
+    {d:pick(SHAPES),x:.42+r()*.16,y:.42+r()*.14,s:.42+r()*.14,rot:Math.floor(r()*8)*45,fill:c1,o:.95},
+    {d:pick([SHAPES[0],SHAPES[5],SHAPES[8],SHAPES[6]]),x:.78+r()*.1,y:.66+r()*.1,s:.2+r()*.1,rot:Math.floor(r()*8)*45,fill:c2,o:.95}
+  ];
+}
+function artSVG(w,base){return `<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">${art(w,base).map(p=>`<path d="${p.d}" fill="${p.fill}" fill-opacity="${p.o}" transform="translate(${p.x*100} ${p.y*100}) rotate(${p.rot}) scale(${p.s}) translate(-50 -50)"/>`).join("")}</svg>`}
+function artCanvas(x,w,base,X,Y,W,H){const sz=H*.95;art(w,base).forEach(p=>{x.save();x.translate(X+W-sz*.82+p.x*sz*.82,Y+p.y*sz);x.rotate(p.rot*Math.PI/180);x.scale(p.s*sz/100,p.s*sz/100);x.translate(-50,-50);x.globalAlpha=p.o;x.fillStyle=p.fill;x.fill(new Path2D(p.d));x.restore()})}
+const HEX=["#ff8f6b","#ffd166","#9fd3ea","#a7dcb8","#f6b3c8"];
+const hexOf=w=>{const i=all().findIndex(v=>v[0]===w);return HEX[(i<0?0:i)%5]};
+
+
+/* knockout bracket with fixed seats: after a winner is crowned, only its path is replayed */
+const key=(a,b)=>a<b?a+"\u0000"+b:b+"\u0000"+a;
+function beats(a,b){const k=key(a,b);if(k in S.ans)return S.ans[k]===a;throw{need:[a,b]}}
+function best(lo,hi,skip){
+  if(hi-lo===1){const w=S.order[lo];return skip.has(w)?null:w}
+  const m=(lo+hi)>>1,L=best(lo,m,skip),R=best(m,hi,skip);
+  if(!L)return R;if(!R)return L;return beats(L,R)?L:R;
+}
+function attempt(){
+  const ranked=[];
+  try{
+    while(ranked.length<TOP){const skip=new Set([...S.out,...ranked]);const w=best(0,S.order.length,skip);if(!w)break;ranked.push(w)}
+    return{done:ranked};
+  }catch(e){if(e&&e.need)return{need:e.need,ranked};throw e}
+}
+function remaining(ranked){
+  const skip=new Set([...S.out,...ranked]),lost=new Set();
+  for(const[k,w]of Object.entries(S.ans)){const[a,b]=k.split("\u0000");lost.add(a===w?b:a)}
+  const alive=S.order.filter(w=>!skip.has(w)&&!lost.has(w)).length;
+  const per=Math.ceil(Math.log2(Math.max(2,S.order.length-S.out.length)));
+  return Math.max(1,alive-1)+Math.max(0,TOP-ranked.length-1)*per;
+}
+
+let cur=null;
+function renderArena(){
+  const r=attempt();
+  if(!r.need){S.ranked=r.done;S.stage="results";show();return}
+  cur=Math.random()<.5?r.need:[r.need[1],r.need[0]];
+  [["left",cur[0]],["right",cur[1]]].forEach(([id,w])=>{const c=$(id);c.style.setProperty("--h",hue(w));c.querySelector(".artbox").innerHTML=artSVG(w,hexOf(w));c.querySelector(".w").textContent=w;c.querySelector(".d").textContent=desc(w);c.classList.remove("pick")});
+  const done=S.hist.length,tot=done+remaining(r.ranked);
+  $("introTxt").hidden=done>0;
+  $("roundLbl").textContent=r.ranked.length?`Match-up ${done+1}, looking for number ${r.ranked.length+1}`:`Match-up ${done+1}`;
+  $("promptTxt").textContent=PROMPTS[done%PROMPTS.length];
+  $("progTxt").textContent=`${done} of about ${tot}`;
+  $("barFill").style.width=Math.min(97,done/tot*100)+"%";
+  $("undoBtn").disabled=!done;
+  $("neitherBtn").disabled=S.order.length-S.out.length<=TOP+1;
+  const lost=new Set();for(const[k,w]of Object.entries(S.ans)){const[a,b]=k.split("\u0000");lost.add(a===w?b:a)}
+  const top=new Set(r.ranked),out=new Set(S.out);
+  const cls=w=>top.has(w)?"top":cur.includes(w)?"on":out.has(w)||lost.has(w)?"gone":"";
+  const rank=w=>top.has(w)?0:cur.includes(w)?1:out.has(w)?4:lost.has(w)?3:2;
+  $("boardLbl").textContent=r.ranked.length?`Your top ${r.ranked.length} so far, then the rest still in play`:"Still in play";
+  $("board").innerHTML=S.order.slice().sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)).map(w=>`<span style="--h:${hue(w)}" class="${cls(w)}">${esc(w)}</span>`).join("");
+}
+const fx=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?0:160;
+function choose(i){if(!cur)return;const w=cur[i],k=key(cur[0],cur[1]);S.ans[k]=w;S.hist.push({k});
+  $(i?"right":"left").classList.add("pick");cur=null;save();setTimeout(renderArena,fx())}
+function neither(){if(!cur||S.order.length-S.out.length<=TOP+1)return;S.out.push(cur[0],cur[1]);S.hist.push({out:[cur[0],cur[1]]});cur=null;save();renderArena()}
+function undo(){const h=S.hist.pop();if(!h)return;if(h.k)delete S.ans[h.k];else S.out=S.out.filter(w=>!h.out.includes(w));save();renderArena()}
+$("left").addEventListener("click",()=>choose(0));
+$("right").addEventListener("click",()=>choose(1));
+$("undoBtn").addEventListener("click",undo);
+$("neitherBtn").addEventListener("click",neither);
+addEventListener("keydown",e=>{if(S.stage!=="arena"||e.target.closest("input,textarea"))return;
+  if(e.key==="ArrowLeft"){e.preventDefault();choose(0)}else if(e.key==="ArrowRight"){e.preventDefault();choose(1)}
+  else if(e.key==="ArrowDown"||e.key==="n"){e.preventDefault();neither()}else if(e.key==="z"||e.key==="Backspace"){e.preventDefault();undo()}});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();const v=$("addInput").value.trim().replace(/\s+/g," ");if(!v)return;
+  const w=v.charAt(0).toUpperCase()+v.slice(1);$("addInput").value="";
+  if(all().some(x=>x[0].toLowerCase()===w.toLowerCase())){toast("That one is already here");return}
+  S.custom.push([w,"A value in your own words"]);S.order.splice(Math.floor(Math.random()*(S.order.length+1)),0,w);
+  toast(`Added ${w}`);save();renderArena();
+});
+const QS=["What is one small thing you could do this week that would be a step toward","When were you last living by","What tends to pull you away from"];
+function renderResults(){
+  const r=S.ranked||[];
+  $("podium").innerHTML=r.slice(0,5).map((w,i)=>`<div class="card" style="--h:var(--c${[0,1,2,4,3][i]})">${artSVG(w,HEX[[0,1,2,4,3][i]])}<span class="n">${i+1}</span><span class="w">${esc(w)}</span><span class="d">${esc(desc(w))}</span></div>`).join("");
+  $("reflect").innerHTML=r.slice(0,3).map((w,i)=>`<div><label for="ref${i}">${QS[i]} ${esc(w.toLowerCase())}?</label><textarea id="ref${i}" data-w="${esc(w)}">${esc(S.notes[w]||"")}</textarea></div>`).join("");
+  const wins={};Object.values(S.ans).forEach(w=>wins[w]=(wins[w]||0)+1);
+  const rest=Object.keys(wins).filter(w=>!r.includes(w)).sort((a,b)=>wins[b]-wins[a]).slice(0,5);$("restHead").hidden=!rest.length;
+  const mx=Math.max(1,...rest.map(w=>wins[w]));
+  $("ladder").innerHTML=rest.map(w=>`<div class="rung"><span class="n">${wins[w]}</span><div class="b" style="--h:${hue(w)};width:${Math.max(45,wins[w]/mx*100)}%"><strong>${esc(w)}</strong><em>${esc(desc(w))}</em></div></div>`).join("")+`<p class="note">The number is how many match-ups it won.</p>`;
+  drawShot(r.slice(0,5));
+}
+
+/* phone-sized picture of the top five */
+let shotBlob=null;
+function rr(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+function wrap(x,t,maxW){const ws=t.split(" "),out=[];let l="";for(const w of ws){const s=l?l+" "+w:w;if(x.measureText(s).width>maxW&&l){out.push(l);l=w}else l=s}if(l)out.push(l);return out}
+async function drawShot(top){
+  if(!top.length)return;
+  try{await Promise.all([document.fonts.load('400 120px "Libre Caslon Display"'),document.fonts.load('400 60px "Libre Caslon Display"'),document.fonts.load('500 34px Karla')])}catch(e){}
+  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle="#0d3432";x.fillRect(0,0,W,H);
+  const M=72;
+  x.fillStyle="#f5efe4";x.textBaseline="alphabetic";
+  
+  x.font='400 112px "Libre Caslon Display", Georgia, serif';x.fillStyle="#f5efe4";x.fillText("My values",M,330);
+  const top0=430,bottom=H-150,gap=26,ch=(bottom-top0-gap*4)/5;
+  top.forEach((w,i)=>{
+    const y=top0+i*(ch+gap),cw=W-M*2;
+    x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=40;x.shadowOffsetY=18;rr(x,M,y,cw,ch,24);x.fillStyle=HEX[[0,1,2,4,3][i]];x.fill();x.restore();
+    x.save();rr(x,M,y,cw,ch,24);x.clip();artCanvas(x,w,HEX[[0,1,2,4,3][i]],M,y,cw,ch);x.restore();
+    x.fillStyle="#13302e";
+    x.font='400 150px "Libre Caslon Display", Georgia, serif';x.globalAlpha=.85;x.fillText(String(i+1),M+40,y+ch*.68);x.globalAlpha=1;
+    const tx=M+170,tw=cw-210;
+    let fs=96;x.font=`400 ${fs}px "Libre Caslon Display", Georgia, serif`;while(x.measureText(w).width>tw&&fs>48){fs-=4;x.font=`400 ${fs}px "Libre Caslon Display", Georgia, serif`}
+    x.fillText(w,tx,y+ch*.52);
+    x.font='500 32px Karla, system-ui, sans-serif';x.fillStyle="#1f4441";
+    wrap(x,desc(w),tw).slice(0,2).forEach((l,k)=>x.fillText(l,tx,y+ch*.52+52+k*40));
+  });
+  x.font='500 28px Karla, system-ui, sans-serif';x.fillStyle="#b9d3cc";
+  const d=new Date();x.fillText(d.toLocaleDateString(undefined,{month:"long",year:"numeric"}),M,H-80);
+  cv.toBlob(b=>{if(!b)return;shotBlob=b;const u=URL.createObjectURL(b),img=$("shot");if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u},"image/png");
+}
+let DL=null;
+$("saveBtn").addEventListener("click",async()=>{
+  if(!shotBlob)return;
+  if(!DL){const a=document.createElement("a");a.href=URL.createObjectURL(shotBlob);a.download="My top five values.png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}
+  try{await DL.save({filename:"My top five values.png",data:shotBlob});toast("Saved")}
+  catch(e){const c=e&&e.code;if(c==="declined")return;if(c==="rate_limited"){toast("One moment, then try again");return}
+    toast("Saving is not available here. Press and hold the picture instead.");$("saveBtn").hidden=true}
+});
+
+$("reflect").addEventListener("input",e=>{const t=e.target;if(t.dataset.w){S.notes[t.dataset.w]=t.value;save()}});
+$("copyBtn").addEventListener("click",async()=>{
+  const r=S.ranked||[];let t="My top five values\n\n"+r.map((w,i)=>`${i+1}. ${w}: ${desc(w)}`).join("\n");
+  const refl=r.slice(0,3).map((w,i)=>S.notes[w]?`${QS[i]} ${w.toLowerCase()}?\n${S.notes[w]}`:"").filter(Boolean);
+  if(refl.length)t+="\n\nReflections\n\n"+refl.join("\n\n");
+  try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Copy was blocked here")}
+});
+$("newBtn").addEventListener("click",()=>$("dlg").showModal());
+$("dlgNo").addEventListener("click",()=>$("dlg").close());
+$("dlgYes").addEventListener("click",()=>{$("dlg").close();S=fresh();show()});
+
+function show(){
+  if(S.stage!=="arena"&&S.stage!=="results")S=fresh();
+  ["arena","results"].forEach(s=>$(s).hidden=S.stage!==s);
+  if(S.stage==="arena")renderArena();else renderResults();
+  scrollTo({top:0});save();
+}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
+function save(){}
+show();
+}
+</script>
+</body>
+</html>
