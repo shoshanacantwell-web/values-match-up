@@ -43,6 +43,26 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 .credit{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
 .credit p{max-width:80ch;margin-bottom:8px}.credit a{color:var(--ink)}
+/* intro */
+.welcome{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1100px;margin:0 auto;min-height:min(72vh,640px)}
+.welcome h1{font-size:clamp(40px,6vw,64px);line-height:1.02}
+.welcome .lede{font-size:18px;margin-top:18px;max-width:46ch}
+.welcome .lede+.lede{margin-top:12px}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;color:var(--ink);max-width:46ch}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.steps b{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;font-size:22px;color:var(--acc)}
+.welcome .row{margin-top:30px}
+.welcome .go{font-size:17px;padding:12px 30px}
+.welcome .fine{color:var(--soft);font-size:14px}
+.fan{position:relative;height:min(440px,60vw);min-height:300px}
+.fan .card{position:absolute;width:min(78%,300px);min-height:0;height:72%;left:50%;top:50%;justify-content:flex-end;pointer-events:none;box-shadow:0 30px 60px -28px #000c}
+.fan .card .w{font-size:clamp(32px,4vw,44px)}
+.fan .card .d{font-size:15px}
+.fan .card:not(:last-child) .w,.fan .card:not(:last-child) .d{visibility:hidden}
+.fan .card:nth-child(1){transform:translate(-62%,-54%) rotate(-9deg)}
+.fan .card:nth-child(2){transform:translate(-50%,-50%) rotate(1deg)}
+.fan .card:nth-child(3){transform:translate(-38%,-44%) rotate(9deg)}
+@media(max-width:760px){.welcome{grid-template-columns:minmax(0,1fr);min-height:0}.fan{order:-1;height:170px;min-height:0}.fan .card{width:54%;height:86%;padding:14px 16px}.fan .card .w{font-size:28px}.fan .card .d{font-size:13px}.welcome h1{font-size:34px}.welcome .lede{font-size:16px;margin-top:12px}.steps{margin-top:16px;font-size:15px}.welcome .row{margin-top:20px}#intro.band{padding-top:8px}}
 /* arena */
 .intro{color:var(--soft);max-width:52ch;margin:0 auto 18px;font-size:16px}
 .board-lbl{color:var(--soft);font-size:14px;margin-top:36px}
@@ -138,9 +158,23 @@ header.top{padding-top:14px;padding-bottom:0;gap:2px}
 </header>
 
 <main>
-<section id="arena" class="band arena"><div class="wrap">
-  <p class="intro" id="introTxt">There are 100 values here. You see two at a time and tap whichever matters more to you. In about five minutes you have your top five.</p>
-  <p class="round" id="roundLbl">Match-up 1</p>
+<section id="intro" class="band" hidden><div class="welcome">
+  <div>
+    <h1>What matters most to you?</h1>
+    <p class="lede">Values are the things you want your life to be about: how you want to treat people, what you want to stand for, what you want more of. Knowing yours makes it easier to make decisions and to notice when you've drifted.</p>
+    <p class="lede">This is a free tool for figuring out which values matter most to you right now.</p>
+    <ul class="steps">
+      <li><b>1</b><span>You'll see 100 values, two at a time.</span></li>
+      <li><b>2</b><span>Tap the one that matters more to you. Go with your first reaction.</span></li>
+      <li><b>3</b><span>In about five minutes you'll have your top five, with a picture to keep on your phone.</span></li>
+    </ul>
+    <div class="row"><button class="go" id="startBtn" type="button">Start</button><span class="fine">Free, and about five minutes.</span></div>
+  </div>
+  <div class="fan" id="fan" aria-hidden="true"></div>
+</div></section>
+
+<section id="arena" class="band arena" hidden><div class="wrap">
+    <p class="round" id="roundLbl">Match-up 1</p>
   <h2 class="prompt" id="promptTxt">Which matters more to you?</h2>
   <div class="duel">
     <button class="card" id="left" type="button"><span class="artbox"></span><span class="w"></span><span class="d"></span></button>
@@ -211,7 +245,7 @@ const PROMPTS=["Which matters more to you?","Which one would you rather live by?
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const fresh=()=>({v:2,custom:[],order:shuffle(VALUES.map(v=>v[0])),ans:{},out:[],hist:[],stage:"arena",notes:{},ranked:[]});
+const fresh=()=>({v:2,custom:[],order:shuffle(VALUES.map(v=>v[0])),ans:{},out:[],hist:[],stage:"intro",notes:{},ranked:[]});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let S=fresh();
 const all=()=>VALUES.concat(S.custom);
@@ -266,9 +300,9 @@ function renderArena(){
   const r=attempt();
   if(!r.need){S.ranked=r.done;S.stage="results";show();return}
   cur=Math.random()<.5?r.need:[r.need[1],r.need[0]];
-  [["left",cur[0]],["right",cur[1]]].forEach(([id,w])=>{const c=$(id);c.style.setProperty("--h",hue(w));c.querySelector(".artbox").innerHTML=artSVG(w,hexOf(w));c.querySelector(".w").textContent=w;c.querySelector(".d").textContent=desc(w);c.classList.remove("pick")});
+  const ci=w=>{const i=all().findIndex(v=>v[0]===w);return(i<0?0:i)%5},c0=ci(cur[0]),c1=ci(cur[1])===c0?(c0+2)%5:ci(cur[1]);
+  [["left",cur[0],c0],["right",cur[1],c1]].forEach(([id,w,k])=>{const c=$(id);c.style.setProperty("--h",`var(--c${k})`);c.querySelector(".artbox").innerHTML=artSVG(w,HEX[k]);c.querySelector(".w").textContent=w;c.querySelector(".d").textContent=desc(w);c.classList.remove("pick")});
   const done=S.hist.length,tot=done+remaining(r.ranked);
-  $("introTxt").hidden=done>0;
   $("roundLbl").textContent=r.ranked.length?`Match-up ${done+1}, looking for number ${r.ranked.length+1}`:`Match-up ${done+1}`;
   $("promptTxt").textContent=PROMPTS[done%PROMPTS.length];
   $("progTxt").textContent=`${done} of about ${tot}`;
@@ -282,6 +316,11 @@ function renderArena(){
   $("boardLbl").textContent=r.ranked.length?`Your top ${r.ranked.length} so far, then the rest still in play`:"Still in play";
   $("board").innerHTML=S.order.slice().sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)).map(w=>`<span style="--h:${hue(w)}" class="${cls(w)}">${esc(w)}</span>`).join("");
 }
+function renderIntro(){
+  const ex=["Courage","Family","Curiosity"];
+  $("fan").innerHTML=ex.map((w,i)=>`<div class="card" style="--h:var(--c${[4,1,2][i]})">${artSVG(w,HEX[[4,1,2][i]])}<span class="w">${esc(w)}</span><span class="d">${esc(desc(w))}</span></div>`).join("");
+}
+$("startBtn").addEventListener("click",()=>{S.stage="arena";show()});
 const fx=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?0:160;
 function choose(i){if(!cur)return;const w=cur[i],k=key(cur[0],cur[1]);S.ans[k]=w;S.hist.push({k});
   $(i?"right":"left").classList.add("pick");cur=null;save();setTimeout(renderArena,fx())}
@@ -340,7 +379,7 @@ async function drawShot(top){
     wrap(x,desc(w),tw).slice(0,2).forEach((l,k)=>x.fillText(l,tx,y+ch*.52+52+k*40));
   });
   x.font='500 28px Karla, system-ui, sans-serif';x.fillStyle="#b9d3cc";
-  const d=new Date();x.fillText(d.toLocaleDateString(undefined,{month:"long",year:"numeric"}),M,H-80);
+  const d=new Date();x.fillText(d.toLocaleDateString(undefined,{month:"long",year:"numeric"}),M,H-80);x.textAlign="right";x.globalAlpha=.7;x.fillText("valuesmatchup.com",W-M,H-80);x.globalAlpha=1;x.textAlign="left";
   cv.toBlob(b=>{if(!b)return;shotBlob=b;const u=URL.createObjectURL(b),img=$("shot");if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u},"image/png");
 }
 let DL=null;
@@ -364,9 +403,9 @@ $("dlgNo").addEventListener("click",()=>$("dlg").close());
 $("dlgYes").addEventListener("click",()=>{$("dlg").close();S=fresh();show()});
 
 function show(){
-  if(S.stage!=="arena"&&S.stage!=="results")S=fresh();
-  ["arena","results"].forEach(s=>$(s).hidden=S.stage!==s);
-  if(S.stage==="arena")renderArena();else renderResults();
+  if(!["intro","arena","results"].includes(S.stage))S=fresh();
+  ["intro","arena","results"].forEach(s=>$(s).hidden=S.stage!==s);
+  if(S.stage==="intro")renderIntro();else if(S.stage==="arena")renderArena();else renderResults();
   scrollTo({top:0});save();
 }
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
